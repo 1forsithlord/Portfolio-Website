@@ -40,6 +40,13 @@ const onCardLeave = (event: MouseEvent<HTMLSpanElement>) => {
   event.currentTarget.style.setProperty("--tilt-y", "0deg");
 };
 
+/** The index of the project named by a #project-<slug> hash, or -1. */
+const indexFromHash = (projects: readonly Project[]): number => {
+  if (typeof window === "undefined") return -1;
+  const slug = window.location.hash.replace(/^#project-/, "");
+  return projects.findIndex((project) => project.slug === slug);
+};
+
 type Mode = "browse" | "detail";
 
 interface ProjectCarouselProps {
@@ -103,6 +110,16 @@ export function ProjectCarousel({ projects }: ProjectCarouselProps) {
     const track = trackRef.current;
     if (track) track.scrollLeft = index * stepPx();
   }, [mode]);
+
+  // A link to /projects#project-<slug> (from the roadmap) opens on that card. This runs after mount, so the server and first client render still match.
+  useEffect(() => {
+    const target = indexFromHash(projects);
+    const track = trackRef.current;
+    if (target < 0 || !track) return;
+    setIndex(target);
+    setPosition(target);
+    track.scrollLeft = target * stepPx();
+  }, [projects]);
 
   useEffect(() => {
     if (mode === "detail") {
@@ -220,12 +237,15 @@ export function ProjectCarousel({ projects }: ProjectCarouselProps) {
           return (
             <div
               key={project.slug}
+              id={`project-${project.slug}`}
               className="slot"
               role="group"
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${count}`}
               inert={hidden}
               style={{
+                // Keeps a #project-<slug> jump clear of the sticky nav.
+                scrollMarginTop: "calc(var(--nav-height) + var(--space-4))",
                 transform: `perspective(90rem) rotateY(${(-offset * 22).toFixed(2)}deg) translateZ(${(-amount * 4).toFixed(2)}rem) scale(${(1 - amount * 0.08).toFixed(3)})`,
                 opacity: hidden ? 0 : 1 - amount * 0.25,
               }}
