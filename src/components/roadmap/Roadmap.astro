@@ -13,7 +13,11 @@ const years = [...groups.entries()];
 ---
 
 <section id="roadmap" class="roadmap" aria-labelledby="roadmap-heading">
-  <SectionHeader id="roadmap-heading" title="Timeline" />
+  <SectionHeader
+    id="roadmap-heading"
+    title="Timeline"
+    description="Internships, research, builds, contributions and milestones, newest first."
+  />
 
   <!-- One spine for the whole list: the outer list draws it, so it runs past every year label. -->
   <ol class="timeline">
@@ -49,6 +53,7 @@ const years = [...groups.entries()];
     min-width: 0;
   }
 
+  /* The spine starts in cobalt at the top and fades to the hairline colour. */
   .timeline::before {
     content: "";
     position: absolute;
@@ -56,7 +61,7 @@ const years = [...groups.entries()];
     bottom: 0;
     left: var(--spine-x);
     width: var(--spine-w);
-    background: var(--color-line);
+    background: linear-gradient(to bottom, var(--color-cobalt), var(--color-line));
   }
 
   .year-group {
@@ -65,14 +70,24 @@ const years = [...groups.entries()];
     min-width: 0;
   }
 
-  /* Year labels stick under the nav on desktop, where the nav is sticky. */
+  /* Year labels stick under the nav on desktop. A hairline runs from the year to the right edge. */
   .year {
     position: sticky;
     top: calc(var(--nav-height) + var(--space-2));
     z-index: var(--z-content);
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
     padding-block: var(--space-2);
     background: var(--color-bg);
     font-size: var(--text-xl);
+  }
+
+  .year::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--color-line);
   }
 
   .entries {

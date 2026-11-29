@@ -37,7 +37,9 @@ const ongoing = end === undefined;
           <span aria-hidden="true">–</span>
           {end === undefined ? <span>Present</span> : <time datetime={end}>{formatMonth(end)}</time>}
         </span>
-        <Tag>{LABELS[milestone.type]}</Tag>
+        <span class="badge" data-kind={milestone.type}>
+          <Tag>{LABELS[milestone.type]}</Tag>
+        </span>
       </p>
 
       <h4 class="title">{milestone.href ? <a href={milestone.href}>{milestone.title}</a> : milestone.title}</h4>
@@ -76,20 +78,100 @@ const ongoing = end === undefined;
     min-width: 0;
   }
 
+  /* Past entries: a hollow dot. */
   .entry::before {
     content: "";
     position: absolute;
+    box-sizing: border-box;
     top: calc(var(--space-6) + 0.55em);
     left: calc(var(--spine-x) + var(--spine-w) / 2 - var(--gutter) - 5px);
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: var(--color-text-muted);
+    background: var(--color-bg);
+    border: 2px solid var(--color-text-muted);
     box-shadow: 0 0 0 3px var(--color-bg);
   }
 
+  /* Ongoing entries: a solid cobalt dot with a pulsing ring. */
   .entry[data-state="ongoing"]::before {
     background: var(--color-cobalt);
+    border-color: var(--color-cobalt);
+  }
+
+  .entry[data-state="ongoing"]::after {
+    content: "";
+    position: absolute;
+    box-sizing: border-box;
+    top: calc(var(--space-6) + 0.55em);
+    left: calc(var(--spine-x) + var(--spine-w) / 2 - var(--gutter) - 5px);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid var(--color-cobalt);
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .entry[data-state="ongoing"]::after {
+      animation: roadmap-ring var(--duration-pulse) var(--ease-standard) infinite;
+    }
+  }
+
+  @keyframes roadmap-ring {
+    from {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    to {
+      transform: scale(3);
+      opacity: 0;
+    }
+  }
+
+  /* Scroll-in: each entry fades up as it enters the viewport. Browsers without scroll-driven
+     animations show the entries at full opacity, so nothing is hidden. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .entry {
+        animation: roadmap-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 40%;
+      }
+    }
+  }
+
+  @keyframes roadmap-rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Hover and keyboard focus: the card lifts and its border picks up a cobalt glow. */
+  .entry :global(.glass) {
+    transition: transform var(--duration-base) var(--ease-standard);
+  }
+
+  .entry :global(.surface) {
+    transition:
+      border-color var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-base) var(--ease-standard);
+  }
+
+  .entry:hover :global(.glass),
+  .entry:focus-within :global(.glass) {
+    transform: translateY(-2px);
+  }
+
+  .entry:hover :global(.surface),
+  .entry:focus-within :global(.surface) {
+    border-color: color-mix(in srgb, var(--color-cobalt) 55%, transparent);
+    box-shadow: 0 10px 28px -16px var(--glow-cobalt);
   }
 
   .body {
@@ -110,14 +192,50 @@ const ongoing = end === undefined;
   .range {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+  }
+
+  /* Badge tints. Each one is a token mixed into the card surface, so text stays white and readable. */
+  .badge[data-kind="work"] {
+    --tone: var(--color-cobalt);
+  }
+
+  .badge[data-kind="built"] {
+    --tone: var(--planet-spot-b);
+  }
+
+  .badge[data-kind="research"] {
+    --tone: var(--planet-band-b);
+  }
+
+  .badge[data-kind="contributed"] {
+    --tone: var(--planet-ring);
+  }
+
+  .badge[data-kind="milestone"] {
+    --tone: var(--color-text-muted);
+  }
+
+  .meta .badge :global(.tag) {
+    color: var(--color-text);
+    background: color-mix(in srgb, var(--tone) 22%, var(--color-surface));
+    border: 1px solid color-mix(in srgb, var(--tone) 60%, transparent);
   }
 
   .title {
-    font-size: var(--text-lg);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 400;
+    line-height: var(--leading-snug);
   }
 
+  /* Organisation: small, mono and uppercase, so it reads apart from the summary. */
   .org {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--color-text-muted);
   }
 
