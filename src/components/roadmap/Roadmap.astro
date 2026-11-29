@@ -1,0 +1,97 @@
+---
+import SectionHeader from "@/components/ui/SectionHeader.astro";
+import RoadmapItem from "@/components/roadmap/RoadmapItem.astro";
+import { milestones, type Milestone } from "@/content/milestones";
+
+// The list is already newest first. Group it by the year each entry starts.
+const groups = new Map<string, Milestone[]>();
+for (const item of milestones) {
+  const year = item.start.slice(0, 4);
+  groups.set(year, [...(groups.get(year) ?? []), item]);
+}
+const years = [...groups.entries()];
+---
+
+<section id="roadmap" class="roadmap" aria-labelledby="roadmap-heading">
+  <SectionHeader id="roadmap-heading" title="Timeline" />
+
+  <!-- One spine for the whole list: the outer list draws it, so it runs past every year label. -->
+  <ol class="timeline">
+    {years.map(([year, items]) => (
+      <li class="year-group">
+        <h3 class="year">{year}</h3>
+        <ol class="entries">
+          {items.map((milestone) => (
+            <RoadmapItem milestone={milestone} />
+          ))}
+        </ol>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .roadmap {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  /* Mobile: the spine is 2px and sits at the left edge. The gutter is narrower. */
+  .timeline {
+    --spine-x: 0px;
+    --spine-w: 2px;
+    --gutter: var(--space-4);
+    position: relative;
+    display: grid;
+    gap: var(--space-8);
+    list-style: none;
+    padding: 0 0 0 var(--gutter);
+    min-width: 0;
+  }
+
+  .timeline::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--spine-x);
+    width: var(--spine-w);
+    background: var(--color-line);
+  }
+
+  .year-group {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  /* Year labels stick under the nav on desktop, where the nav is sticky. */
+  .year {
+    position: sticky;
+    top: calc(var(--nav-height) + var(--space-2));
+    z-index: var(--z-content);
+    padding-block: var(--space-2);
+    background: var(--color-bg);
+    font-size: var(--text-xl);
+  }
+
+  .entries {
+    display: grid;
+    gap: var(--space-4);
+    list-style: none;
+    padding: 0;
+  }
+
+  /* Desktop: a 1px spine, with more room between it and the text. */
+  @media (min-width: 640px) {
+    .timeline {
+      --spine-x: var(--space-2);
+      --spine-w: 1px;
+      --gutter: var(--space-6);
+    }
+
+    .year {
+      top: calc(var(--nav-height) + var(--space-2));
+    }
+  }
+</style>

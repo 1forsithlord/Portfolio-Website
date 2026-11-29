@@ -1,0 +1,155 @@
+---
+import GlassPanel from "@/components/ui/GlassPanel.astro";
+import Tag from "@/components/ui/Tag.astro";
+import type { Milestone, MilestoneType } from "@/content/milestones";
+
+interface Props {
+  milestone: Milestone;
+}
+
+const { milestone } = Astro.props;
+
+// The badge text carries the meaning on its own, so the type never depends on colour.
+const LABELS: Record<MilestoneType, string> = {
+  work: "Internship",
+  research: "Research",
+  built: "Built",
+  contributed: "Contributed",
+  milestone: "Milestone",
+};
+
+const monthFormat = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+const formatMonth = (yearMonth: string): string => {
+  const [year, month] = yearMonth.split("-").map(Number);
+  return monthFormat.format(new Date(Date.UTC(year, month - 1, 1)));
+};
+
+const { start, end } = milestone;
+const ongoing = end === undefined;
+---
+
+<li class="entry" data-state={ongoing ? "ongoing" : "past"}>
+  <GlassPanel>
+    <div class="body">
+      <p class="meta">
+        <span class="range">
+          <time datetime={start}>{formatMonth(start)}</time>
+          <span aria-hidden="true">–</span>
+          {end === undefined ? <span>Present</span> : <time datetime={end}>{formatMonth(end)}</time>}
+        </span>
+        <Tag>{LABELS[milestone.type]}</Tag>
+      </p>
+
+      <h4 class="title">{milestone.href ? <a href={milestone.href}>{milestone.title}</a> : milestone.title}</h4>
+
+      {milestone.org && <p class="org">{milestone.org}</p>}
+      <p class="summary">{milestone.summary}</p>
+      {milestone.outcome && <p class="outcome">{milestone.outcome}</p>}
+
+      {milestone.links && milestone.links.length > 0 && (
+        <p class="links">
+          {milestone.links.map((link, i) => {
+            const external = link.href.startsWith("http");
+            return (
+              <>
+                {i > 0 && <span aria-hidden="true">, </span>}
+                <a
+                  href={link.href}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noopener noreferrer" : undefined}
+                >
+                  {link.label}
+                </a>
+              </>
+            );
+          })}
+        </p>
+      )}
+    </div>
+  </GlassPanel>
+</li>
+
+<style>
+  /* The dot sits on the spine. Its position comes from the variables set on the timeline. */
+  .entry {
+    position: relative;
+    min-width: 0;
+  }
+
+  .entry::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--space-6) + 0.55em);
+    left: calc(var(--spine-x) + var(--spine-w) / 2 - var(--gutter) - 5px);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-text-muted);
+    box-shadow: 0 0 0 3px var(--color-bg);
+  }
+
+  .entry[data-state="ongoing"]::before {
+    background: var(--color-cobalt);
+  }
+
+  .body {
+    display: grid;
+    gap: var(--space-2);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Mobile: date and badge stack above the title. */
+  .meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .range {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .title {
+    font-size: var(--text-lg);
+  }
+
+  .org {
+    color: var(--color-text-muted);
+  }
+
+  .outcome {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .links {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  /* Links: visible at rest, a clear hover, and the global focus ring. */
+  a {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--color-line);
+    text-underline-offset: 0.25em;
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  a:hover {
+    color: var(--color-cobalt);
+    text-decoration-color: currentColor;
+  }
+
+  @media (min-width: 640px) {
+    .meta {
+      flex-direction: row;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+  }
+</style>
