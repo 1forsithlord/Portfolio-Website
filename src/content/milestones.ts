@@ -27,14 +27,14 @@ const entries: readonly Milestone[] = [
 
   // TODO: replace (internship)
   {
-    id: "work-placeholder",
+    id: "ioticus-internship",
     type: "work",
-    title: "UNKNOWN — add role title",
-    org: "UNKNOWN — add company",
-    start: "2026-01", // TODO: replace
-    end: "2026-06", // TODO: replace, or delete this line to show "Present"
-    summary: "UNKNOWN — add one line on what the role was",
-    outcome: "UNKNOWN — add one measured result, or delete this line",
+    title: "Software Development Intern",
+    org: "IOTICUS Software Consultancy",
+    start: "2026-08", // No end date means it will show "Present" with the pulsing blue dot
+    summary:
+      "Working on live software development projects, focusing on software design, development, testing, deployment, and modern engineering practices.",
+    // outcome: "TODO: Add what you specifically built or shipped here once you finish a project",
   },
 
   // TODO: replace (research)
