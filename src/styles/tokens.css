@@ -120,6 +120,7 @@
   --duration-base: 200ms;
   --duration-slow: 360ms;
   --duration-scene: 700ms;
+  --duration-pulse: 2400ms;
   --duration-twinkle: 6s;
   --drift-far: 160s;
   --drift-mid: 100s;
