@@ -39,13 +39,16 @@ const entries: readonly Milestone[] = [
 
   // TODO: replace (research)
   {
-    id: "research-placeholder",
-    type: "research",
-    title: "UNKNOWN — add research title",
-    org: "UNKNOWN — add lab or venue",
-    start: "2026-01", // TODO: replace
-    summary: "UNKNOWN — add one line on the question you studied",
-    outcome: "UNKNOWN — add the result, or delete this line",
+    id: "zero-lora",
+    type: "research", // Changed from "built" to "research"
+    title: "Zero-LoRA",
+    start: "2026-09", // TODO: Replace with the actual month you started
+    // No end date, so it will show "Present"
+    summary:
+      "Continual-learning LoRA adapters for CLIP ViT-B/16, testing whether regularizing similarity geometry keeps zero-shot accuracy.",
+    // Removed the UNKNOWN text. You can add your actual result here later.
+    href: "/projects#project-zero-lora",
+    links: [{ label: "Source", href: "https://github.com/1forsithlord/zero-lora" }],
   },
 
   // TODO: replace (contributed)
@@ -69,18 +72,6 @@ const entries: readonly Milestone[] = [
 
   // ---- Solo builds, taken from projects.ts. Summaries are written fresh, not copied. ----
 
-  {
-    id: "zero-lora",
-    type: "built",
-    title: "Zero-LoRA",
-    start: "2026-01", // TODO: replace with the real start month
-    // No end, so it shows "Present". TODO: confirm, or add an end month.
-    summary:
-      "Continual-learning LoRA adapters for CLIP ViT-B/16, testing whether regularizing similarity geometry keeps zero-shot accuracy.",
-    outcome: "UNKNOWN — add the measured retention and task accuracy",
-    href: "/projects#project-zero-lora",
-    links: [{ label: "Source", href: "https://github.com/1forsithlord/zero-lora" }],
-  },
   {
     id: "saarthi",
     type: "built",
