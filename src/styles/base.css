@@ -1,6 +1,7 @@
 html,
 body {
-  overflow-x: hidden;
+  /* clip, not hidden: hidden turns body into a scroll container, which stops position: sticky from working. */
+  overflow-x: clip;
   max-width: 100vw;
 }
 *,
@@ -55,8 +56,8 @@ textarea {
   outline-offset: 3px;
 }
 
-/* Highlighted text: cobalt behind white. */
+/* Highlighted text: black on the neutral grey accent. */
 ::selection {
   background: var(--color-cobalt);
-  color: var(--color-text);
+  color: var(--color-accent-ink);
 }

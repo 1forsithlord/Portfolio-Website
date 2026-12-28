@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { activity } from "@/content/activity";
+import { milestones } from "@/content/milestones";
 import { projects } from "@/content/projects";
+import { site } from "@/content/site";
+import { skills } from "@/content/skills";
 
 describe("project content", () => {
   it("has at least one featured project", () => {
@@ -16,6 +19,48 @@ describe("project content", () => {
 
   it("has a non-empty stack for every project", () => {
     for (const project of projects) expect(project.stack.length).toBeGreaterThan(0);
+  });
+
+  it("has unique, lowercase, URL-safe slugs", () => {
+    const slugs = projects.map((project) => project.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const slug of slugs) expect(slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+
+  it("has a title and summary for every project", () => {
+    for (const project of projects) {
+      expect(project.title.trim()).not.toBe("");
+      expect(project.summary.trim()).not.toBe("");
+    }
+  });
+
+  it("has unique repo URLs", () => {
+    const repos = projects.flatMap((project) => (project.repoUrl === null ? [] : [project.repoUrl]));
+    expect(new Set(repos).size).toBe(repos.length);
+  });
+  it("has 12 projects, 10 of them featured", () => {
+    expect(projects).toHaveLength(12);
+    expect(projects.filter((project) => project.featured)).toHaveLength(10);
+  });
+});
+
+describe("site and skills content", () => {
+  it("has a role, tagline and description", () => {
+    expect(site.role.trim()).not.toBe("");
+    expect(site.tagline.trim()).not.toBe("");
+    expect(site.description.trim()).not.toBe("");
+  });
+
+  it("backs every skill tag with a stack entry from some project", () => {
+    const stack = new Set(projects.flatMap((project) => project.stack));
+    for (const skill of skills) {
+      for (const term of skill.evidence ?? []) expect(stack.has(term), `${skill.label}: ${term}`).toBe(true);
+    }
+  });
+
+  it("has no placeholder text in any rendered content", () => {
+    const text = JSON.stringify({ site, skills, projects, milestones });
+    expect(text).not.toMatch(/UNKNOWN|needs input|TODO|lorem ipsum/i);
   });
 });
 

@@ -2,6 +2,7 @@
 import "@/styles/tokens.css";
 import "@/styles/base.css";
 import Nav from "@/components/layout/Nav.astro";
+import { site } from "@/content/site";
 import Starfield from "@/components/galaxy/Starfield.astro";
 import NoiseOverlay from "@/components/ui/NoiseOverlay.astro";
 import CustomCursor from "@/components/ui/CustomCursor.astro";
@@ -10,10 +11,11 @@ import { ClientRouter } from "astro:transitions";
 
 interface Props {
   title: string;
+  description?: string;
   starfield?: boolean;
 }
 
-const { title, starfield = true } = Astro.props;
+const { title, description = site.description, starfield = true } = Astro.props;
 ---
 
 <!doctype html>
@@ -22,6 +24,7 @@ const { title, starfield = true } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

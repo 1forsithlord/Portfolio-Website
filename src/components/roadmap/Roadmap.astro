@@ -1,7 +1,7 @@
 ---
 import SectionHeader from "@/components/ui/SectionHeader.astro";
 import RoadmapItem from "@/components/roadmap/RoadmapItem.astro";
-import { milestones, type Milestone } from "@/content/milestones";
+import { CATEGORY_LABELS, milestones, type Milestone, type MilestoneCategory } from "@/content/milestones";
 
 // The list is already newest first. Group it by the year each entry starts.
 const groups = new Map<string, Milestone[]>();
@@ -10,15 +10,34 @@ for (const item of milestones) {
   groups.set(year, [...(groups.get(year) ?? []), item]);
 }
 const years = [...groups.entries()];
+
+const categories = Object.entries(CATEGORY_LABELS) as [MilestoneCategory, string][];
 ---
 
-<section id="roadmap" class="roadmap" aria-labelledby="roadmap-heading">
-  <SectionHeader id="roadmap-heading" title="Timeline" />
+<section id="roadmap" class="roadmap" aria-labelledby="roadmap-heading" data-roadmap>
+  <SectionHeader
+    id="roadmap-heading"
+    title="Timeline"
+    description="Internships, research, builds, contributions and milestones, newest first."
+  />
+
+  <!-- Hidden until the script runs, so without JavaScript the full list shows and no dead buttons do. -->
+  <div class="filters" role="group" aria-label="Filter the timeline by category" data-filters hidden>
+    <button type="button" class="filter" data-filter="all" aria-pressed="true">
+      All
+    </button>
+    {categories.map(([key, label]) => (
+      <button type="button" class="filter" data-filter={key} aria-pressed="false">
+        {label}
+      </button>
+    ))}
+    <p class="status" role="status" data-status></p>
+  </div>
 
   <!-- One spine for the whole list: the outer list draws it, so it runs past every year label. -->
   <ol class="timeline">
     {years.map(([year, items]) => (
-      <li class="year-group">
+      <li class="year-group" data-year-group>
         <h3 class="year">{year}</h3>
         <ol class="entries">
           {items.map((milestone) => (
@@ -30,20 +49,99 @@ const years = [...groups.entries()];
   </ol>
 </section>
 
+<script>
+  // Runs on the first load and again after each client-side navigation here.
+  const setup = () => {
+    const root = document.querySelector<HTMLElement>("[data-roadmap]");
+    const bar = root?.querySelector<HTMLElement>("[data-filters]");
+    if (!root || !bar || bar.dataset.ready) return;
+    bar.dataset.ready = "true";
+    bar.hidden = false;
+
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>("[data-filter]")];
+    const entries = [...root.querySelectorAll<HTMLElement>("[data-category]")];
+    const groups = [...root.querySelectorAll<HTMLElement>("[data-year-group]")];
+    const status = bar.querySelector<HTMLElement>("[data-status]");
+
+    const apply = (filter: string) => {
+      let shown = 0;
+      for (const entry of entries) {
+        const match = filter === "all" || entry.dataset.category === filter;
+        entry.hidden = !match;
+        if (match) shown += 1;
+      }
+      // A year with no matching entries would be a heading with nothing under it.
+      for (const group of groups) group.hidden = !group.querySelector("[data-category]:not([hidden])");
+      for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
+      if (status) status.textContent = filter === "all" ? "" : `Showing ${shown} of ${entries.length} entries`;
+    };
+
+    for (const button of buttons) button.addEventListener("click", () => apply(button.dataset.filter ?? "all"));
+  };
+
+  setup();
+  document.addEventListener("astro:page-load", setup);
+</script>
+
 <style>
   .roadmap {
     display: grid;
     gap: var(--space-6);
   }
 
-  /* Mobile: the spine is 2px and sits at the left edge. The gutter is narrower. */
+  /* Filter bar: ghost pills. The pressed one is solid white, so it never depends on colour alone. */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .filters[hidden] {
+    display: none;
+  }
+
+  .filter {
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    background: var(--badge-fill);
+    border: 1px solid var(--badge-border);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition:
+      color var(--duration-base) var(--ease-standard),
+      border-color var(--duration-base) var(--ease-standard);
+  }
+
+  .filter:hover {
+    color: var(--color-text);
+    border-color: var(--card-border-hover);
+  }
+
+  .filter[aria-pressed="true"] {
+    color: var(--color-accent-ink);
+    background: var(--color-text);
+    border-color: var(--color-text);
+  }
+
+  .status {
+    margin-left: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  /* The spine is a neutral 1px line, at the left edge on mobile and a little inset on desktop. */
   .timeline {
     --spine-x: 0px;
-    --spine-w: 2px;
-    --gutter: var(--space-4);
+    --spine-w: 1px;
+    --gutter: var(--space-6);
     position: relative;
     display: grid;
-    gap: var(--space-8);
+    gap: var(--space-12);
     list-style: none;
     padding: 0 0 0 var(--gutter);
     min-width: 0;
@@ -56,7 +154,7 @@ const years = [...groups.entries()];
     bottom: 0;
     left: var(--spine-x);
     width: var(--spine-w);
-    background: var(--color-line);
+    background: var(--line-neutral);
   }
 
   .year-group {
@@ -65,14 +163,29 @@ const years = [...groups.entries()];
     min-width: 0;
   }
 
-  /* Year labels stick under the nav on desktop, where the nav is sticky. */
+  .year-group[hidden] {
+    display: none;
+  }
+
+  /* Year markers: large serif numerals with a hairline running to the right edge. */
   .year {
-    position: sticky;
-    top: calc(var(--nav-height) + var(--space-2));
-    z-index: var(--z-content);
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
     padding-block: var(--space-2);
     background: var(--color-bg);
-    font-size: var(--text-xl);
+    font-family: var(--font-display);
+    font-size: var(--text-3xl);
+    font-weight: 400;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.02em;
+  }
+
+  .year::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line-neutral);
   }
 
   .entries {
@@ -82,16 +195,18 @@ const years = [...groups.entries()];
     padding: 0;
   }
 
-  /* Desktop: a 1px spine, with more room between it and the text. */
   @media (min-width: 640px) {
     .timeline {
       --spine-x: var(--space-2);
-      --spine-w: 1px;
-      --gutter: var(--space-6);
     }
+  }
 
+  /* Desktop: the year stays under the nav while its entries scroll past. */
+  @media (min-width: 900px) {
     .year {
+      position: sticky;
       top: calc(var(--nav-height) + var(--space-2));
+      z-index: var(--z-content);
     }
   }
 </style>

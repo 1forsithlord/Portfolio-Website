@@ -3,6 +3,24 @@
 */
 export type MilestoneType = "work" | "research" | "built" | "contributed" | "milestone";
 
+/** Groups of entry types, used by the filter bar on the roadmap page. */
+export type MilestoneCategory = "internship" | "research" | "projects" | "milestones";
+
+export const CATEGORY_OF: Record<MilestoneType, MilestoneCategory> = {
+  work: "internship",
+  research: "research",
+  built: "projects",
+  contributed: "projects",
+  milestone: "milestones",
+};
+
+export const CATEGORY_LABELS: Record<MilestoneCategory, string> = {
+  internship: "Internship",
+  research: "Research",
+  projects: "Projects",
+  milestones: "Milestones",
+};
+
 export interface Milestone {
   id: string;
   type: MilestoneType;
@@ -17,7 +35,7 @@ export interface Milestone {
   summary: string;
   /** One line: a measured result. Only real numbers. */
   outcome?: string;
-  /** "/projects#project-<slug>" for a jump to a project card, or any URL. */
+  /** "/projects/<slug>" for a project's case study, "/projects#project-<slug>" for its card, or any URL. */
   href?: string;
   links?: { label: string; href: string }[];
 }
@@ -27,60 +45,31 @@ const entries: readonly Milestone[] = [
 
   // TODO: replace (internship)
   {
-    id: "work-placeholder",
+    id: "ioticus-internship",
     type: "work",
-    title: "UNKNOWN — add role title",
-    org: "UNKNOWN — add company",
-    start: "2026-01", // TODO: replace
-    end: "2026-06", // TODO: replace, or delete this line to show "Present"
-    summary: "UNKNOWN — add one line on what the role was",
-    outcome: "UNKNOWN — add one measured result, or delete this line",
+    title: "Software Development Intern",
+    org: "IOTICUS Software Consultancy",
+    start: "2026-08", // No end date means it will show "Present" with the pulsing blue dot
+    summary:
+      "Working on live software development projects, focusing on software design, development, testing, deployment, and modern engineering practices.",
+    // outcome: "TODO: Add what you specifically built or shipped here once you finish a project",
   },
 
   // TODO: replace (research)
   {
-    id: "research-placeholder",
-    type: "research",
-    title: "UNKNOWN — add research title",
-    org: "UNKNOWN — add lab or venue",
-    start: "2026-01", // TODO: replace
-    summary: "UNKNOWN — add one line on the question you studied",
-    outcome: "UNKNOWN — add the result, or delete this line",
-  },
-
-  // TODO: replace (contributed)
-  {
-    id: "contributed-placeholder",
-    type: "contributed",
-    title: "UNKNOWN — add project you contributed to",
-    start: "2026-01", // TODO: replace
-    summary: "UNKNOWN — add one line on what you contributed",
-    links: [{ label: "Pull request", href: "https://github.com/" }], // TODO: replace
-  },
-
-  // TODO: replace (milestone)
-  {
-    id: "milestone-placeholder",
-    type: "milestone",
-    title: "UNKNOWN — add milestone",
-    start: "2026-01", // TODO: replace
-    summary: "UNKNOWN — add one line on what happened",
+    id: "zero-lora",
+    type: "research", // Changed from "built" to "research"
+    title: "Zero-LoRA",
+    start: "2026-09", // TODO: Replace with the actual month you started
+    // No end date, so it will show "Present"
+    summary:
+      "Continual-learning LoRA adapters for CLIP ViT-B/16, testing whether regularizing similarity geometry keeps zero-shot accuracy.",
+    href: "/projects#project-zero-lora",
+    links: [{ label: "Source", href: "https://github.com/1forsithlord/zero-lora" }],
   },
 
   // ---- Solo builds, taken from projects.ts. Summaries are written fresh, not copied. ----
 
-  {
-    id: "zero-lora",
-    type: "built",
-    title: "Zero-LoRA",
-    start: "2026-01", // TODO: replace with the real start month
-    // No end, so it shows "Present". TODO: confirm, or add an end month.
-    summary:
-      "Continual-learning LoRA adapters for CLIP ViT-B/16, testing whether regularizing similarity geometry keeps zero-shot accuracy.",
-    outcome: "UNKNOWN — add the measured retention and task accuracy",
-    href: "/projects#project-zero-lora",
-    links: [{ label: "Source", href: "https://github.com/1forsithlord/zero-lora" }],
-  },
   {
     id: "saarthi",
     type: "built",
@@ -98,13 +87,60 @@ const entries: readonly Milestone[] = [
     id: "product-master",
     type: "built",
     title: "Product-Master",
-    start: "2025-08", // TODO: replace with the real start month
-    end: "2025-12", // TODO: replace with the real end month
+    start: "2026-09", // GitHub: created 15 Sep 2026, last push 21 Sep 2026
+    end: "2026-09",
     summary:
       "A PHP and MariaDB catalogue dashboard with filters, pagination, an add/edit modal, image upload and soft delete.",
-    outcome: "UNKNOWN — add a result, such as users or a deployment, or delete this line",
-    href: "/projects#project-product-master",
+    href: "/projects/product-master",
     links: [{ label: "Source", href: "https://github.com/1forsithlord/Product-Master" }],
+  },
+
+  // ---- Builds from the GitHub profile. Start is the month the repo was created and end is its
+  // last push (both from the GitHub API), so these are real months, but edit them if the work ran longer. ----
+
+  {
+    id: "km-wachter-modernization",
+    type: "built",
+    title: "KM-Wächter modernization",
+    start: "2026-12",
+    end: "2026-12",
+    summary:
+      "A ProoV guided project: fix hidden bugs in a legacy Python fleet-maintenance service, modernize it and add a breakdown-risk analysis.",
+    href: "/projects/km-wachter-modernization",
+    links: [{ label: "Source", href: "https://github.com/1forsithlord/km-wachter-modernization" }],
+  },
+  {
+    id: "blog-creation-pipeline",
+    type: "built",
+    title: "Blog creation pipeline",
+    start: "2026-12",
+    end: "2026-12",
+    summary:
+      "A five-agent LangGraph workflow that turns a rough idea into a publication-ready blog post, on a local Ollama model with Tavily search.",
+    href: "/projects/blog-creation-pipeline",
+    links: [{ label: "Source", href: "https://github.com/1forsithlord/blog-creation-pipeline" }],
+  },
+  {
+    id: "ai-agent-security-labs",
+    type: "built",
+    title: "AI agent security lab",
+    start: "2026-12",
+    end: "2026-12",
+    summary:
+      "A ProoV guided project: harden a practice sales assistant against five attack tests while keeping its everyday features working.",
+    href: "/projects/ai-agent-security-labs",
+    links: [{ label: "Source", href: "https://github.com/1forsithlord/ai-agent-security-labs" }],
+  },
+  {
+    id: "langchain-multiagent-research",
+    type: "built",
+    title: "Multi-Agent Research System",
+    start: "2026-12",
+    end: "2026-12",
+    summary:
+      "An autonomous pipeline that searches the web, reads the pages, writes a structured report and critiques it, with a Streamlit UI.",
+    href: "/projects/langchain-multiagent-research",
+    links: [{ label: "Source", href: "https://github.com/1forsithlord/Langchain_Multiagent_Research" }],
   },
 ];
 

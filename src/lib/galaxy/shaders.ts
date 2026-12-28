@@ -32,9 +32,8 @@ export const starVertex = `
       float r = s.w;
       float tw = 0.65 + 0.35 * sin(t * (0.6 + r * 2.0) + r * 40.0);
       gl_PointSize = (0.8 + r * r * 2.4) * dpr * (0.8 + 0.4 * tw);
-      vec3 c = mix(vec3(0.75, 0.82, 1.0), vec3(1.0, 0.84, 0.74), fract(r * 7.3));
-      c = mix(c, vec3(1.0, 0.70, 0.90), step(0.93, fract(r * 13.7)) * 0.7);
-      col = c * tw * amt * (0.30 + 0.70 * r);
+      // White stars. Variety comes from the twinkle and the brightness range, not from colour.
+      col = vec3(1.0) * tw * amt * (0.30 + 0.70 * r);
     }`;
 
 export const starFragment = `precision mediump float; varying vec3 col;

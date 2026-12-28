@@ -1,35 +1,47 @@
 ---
 import GlassPanel from "@/components/ui/GlassPanel.astro";
 import SectionHeader from "@/components/ui/SectionHeader.astro";
-import { site } from "@/content/site";
+import Heatmap from "@/components/about/Heatmap.astro";
+import { getGitHubActivity } from "@/lib/profile-stats";
 
-// We use the Cobalt Blue (#1559cb) for the rings and fires to match your theme.
-// The background is Midnight Black (#03040d) and the borders are the subtle grey line color.
-const streakUrl = `https://github-readme-streak-stats.herokuapp.com/?user=${site.githubUsername}&theme=dark&background=03040d&border=1559cb&stroke=1559cb&ring=1559cb&fire=1559cb&currStreakNum=ffffff&sideNums=ffffff&currStreakLabel=1559cb&sideLabels=a1a1aa&dates=a1a1aa`;
-const chartUrl = `https://ghchart.rshah.org/1559cb/${site.githubUsername}`;
+// Everything here comes from src/content/github.generated.json (written by scripts/fetch-github.mjs at build time).
+// The streaks are worked out from the calendar in src/lib/heatmap.ts. With no snapshot, the section is left out.
+const activity = getGitHubActivity();
+const days = (count: number) => `${count} ${count === 1 ? "day" : "days"}`;
 ---
 
-<section class="github-stats">
-  <SectionHeader
-    level={2}
-    title="GitHub Activity"
-    description="A live look at my open-source contributions and commit streaks."
-  />
-
-  <div class="stats-grid">
-    <GlassPanel>
-      <div class="stat-wrapper">
-        <img src={streakUrl} alt="GitHub Streak Stats" loading="lazy" />
-      </div>
-    </GlassPanel>
+{activity && (
+  <section class="github-stats" data-github-stats>
+    <SectionHeader
+      level={2}
+      title="GitHub Activity"
+      description={`Public contributions from ${activity.from} to ${activity.to}, refreshed at each build.`}
+    />
 
     <GlassPanel>
-      <div class="stat-wrapper chart-wrapper">
-        <img src={chartUrl} alt="GitHub Contribution Graph" loading="lazy" />
-      </div>
+      <dl class="tiles">
+        <div class="tile">
+          <dt>Contributions</dt>
+          <dd data-stat="total">{activity.total}</dd>
+          <dd class="note">in {days(activity.activeDays)}</dd>
+        </div>
+        <div class="tile">
+          <dt>Current streak</dt>
+          <dd data-stat="current">{days(activity.current)}</dd>
+        </div>
+        <div class="tile">
+          <dt>Longest streak</dt>
+          <dd data-stat="longest">{days(activity.longest)}</dd>
+        </div>
+      </dl>
+      <Heatmap
+        days={activity.days}
+        unit="contribution"
+        summary={`${activity.total} contributions over the last year, on ${activity.activeDays} days. Current streak ${days(activity.current)}, longest streak ${days(activity.longest)}.`}
+      />
     </GlassPanel>
-  </div>
-</section>
+  </section>
+)}
 
 <style>
   .github-stats {
@@ -38,40 +50,40 @@ const chartUrl = `https://ghchart.rshah.org/1559cb/${site.githubUsername}`;
     margin-top: var(--space-12);
   }
 
-  .stats-grid {
+  .tiles {
     display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
     gap: var(--space-4);
-    /* On wide screens, put them side-by-side. On mobile, stack them. */
-    grid-template-columns: 1fr;
+    margin-bottom: var(--space-6);
   }
 
-  @media (min-width: 768px) {
-    .stats-grid {
-      grid-template-columns: 1fr 2fr;
-      align-items: center;
-    }
+  .tile {
+    display: grid;
+    gap: var(--space-1);
+    align-content: start;
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--line-neutral);
   }
 
-  .stat-wrapper {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
+  dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
   }
 
-  .chart-wrapper {
-    overflow-x: auto;
-    /* Hide scrollbar but keep functionality */
-    scrollbar-width: none;
+  dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    line-height: var(--leading-tight);
+    font-variant-numeric: tabular-nums;
   }
 
-  .chart-wrapper::-webkit-scrollbar {
-    display: none;
-  }
-
-  img {
-    max-width: 100%;
-    height: auto;
-    display: block;
+  .note {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
   }
 </style>
