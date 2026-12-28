@@ -8,8 +8,9 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node scripts/fetch-github.mjs",
+    "prebuild": "node scripts/fetch-github.mjs && node scripts/fetch-leetcode.mjs",
     "fetch:github": "node scripts/fetch-github.mjs",
+    "fetch:leetcode": "node scripts/fetch-leetcode.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",

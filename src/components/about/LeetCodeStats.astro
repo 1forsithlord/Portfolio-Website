@@ -1,29 +1,50 @@
 ---
 import GlassPanel from "@/components/ui/GlassPanel.astro";
 import SectionHeader from "@/components/ui/SectionHeader.astro";
+import Heatmap from "@/components/about/Heatmap.astro";
+import { getLeetCodeActivity } from "@/lib/profile-stats";
 
-// Your actual LeetCode username
-const username = "TheYash07";
-
-// We pass your exact theme colors into the URL
-const leetcodeUrl = `https://leetcard.jacoblin.cool/${username}?theme=dark&font=Manrope&ext=heatmap&border=1559cb&bg=03040d&text=ffffff&color=1559cb`;
+// Everything here comes from src/content/leetcode.generated.json (written by scripts/fetch-leetcode.mjs at build time).
+// To turn the section off, set leetcodeUsername to "" in src/content/site.ts. To turn it on, put a username there and
+// run `npm run fetch:leetcode`. With no matching snapshot the section is left out, never shown empty.
+const activity = getLeetCodeActivity();
 ---
 
-<section class="leetcode-stats">
-  <SectionHeader
-    level={2}
-    title="LeetCode Activity"
-    description="My algorithmic problem-solving progress and submission heatmap."
-  />
+{activity && (
+  <section class="leetcode-stats" data-leetcode-stats>
+    <SectionHeader
+      level={2}
+      title="LeetCode Activity"
+      description={`Problems solved, and submissions over the year to ${activity.to}, refreshed at each build.`}
+    />
 
-  <div class="stats-grid">
     <GlassPanel>
-      <div class="stat-wrapper">
-        <img src={leetcodeUrl} alt="LeetCode Stats and Heatmap" loading="lazy" />
-      </div>
+      <dl class="tiles">
+        <div class="tile">
+          <dt>Solved</dt>
+          <dd data-stat="solved">{activity.solved.all}</dd>
+        </div>
+        <div class="tile">
+          <dt>Easy</dt>
+          <dd data-stat="easy">{activity.solved.easy}</dd>
+        </div>
+        <div class="tile">
+          <dt>Medium</dt>
+          <dd data-stat="medium">{activity.solved.medium}</dd>
+        </div>
+        <div class="tile">
+          <dt>Hard</dt>
+          <dd data-stat="hard">{activity.solved.hard}</dd>
+        </div>
+      </dl>
+      <Heatmap
+        days={activity.days}
+        unit="submission"
+        summary={`${activity.solved.all} problems solved: ${activity.solved.easy} easy, ${activity.solved.medium} medium, ${activity.solved.hard} hard. ${activity.submissions} submissions on ${activity.activeDays} days in the last year.`}
+      />
     </GlassPanel>
-  </div>
-</section>
+  </section>
+)}
 
 <style>
   .leetcode-stats {
@@ -32,27 +53,34 @@ const leetcodeUrl = `https://leetcard.jacoblin.cool/${username}?theme=dark&font=
     margin-top: var(--space-8);
   }
 
-  .stats-grid {
+  .tiles {
     display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
     gap: var(--space-4);
+    margin-bottom: var(--space-6);
   }
 
-  .stat-wrapper {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
+  .tile {
+    display: grid;
+    gap: var(--space-1);
+    align-content: start;
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--line-neutral);
   }
 
-  .stat-wrapper::-webkit-scrollbar {
-    display: none;
+  dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
   }
 
-  img {
-    max-width: 100%;
-    height: auto;
-    display: block;
+  dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    line-height: var(--leading-tight);
+    font-variant-numeric: tabular-nums;
   }
 </style>

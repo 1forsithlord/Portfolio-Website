@@ -48,18 +48,20 @@ const labels = ["Home", ...featured.map((project) => project.title), "Featured w
           data-place={i % 2 === 0 ? "left" : "right"}
         >
           <GlassPanel as="article">
-            <p class="index">
-              {pad(i + 1)} / {pad(featured.length)}
-            </p>
-            <h2 class="project-title">{project.title}</h2>
-            <p class="summary">{project.summary}</p>
-            <ul class="stack" aria-label="Stack">
-              {project.stack.map((item) => (
-                <li>
-                  <Tag>{item}</Tag>
-                </li>
-              ))}
-            </ul>
+            <div class="body">
+              <p class="index">
+                {pad(i + 1)} / {pad(featured.length)}
+              </p>
+              <h2 class="project-title">{project.title}</h2>
+              <p class="summary">{project.summary}</p>
+              <ul class="stack" aria-label="Stack">
+                {project.stack.map((item) => (
+                  <li>
+                    <Tag>{item}</Tag>
+                  </li>
+                ))}
+              </ul>
+            </div>
             <div class="actions">
               <Button variant="primary" size="sm" href={`/projects/${project.slug}`}>
                 Case study
@@ -203,12 +205,83 @@ const labels = ["Home", ...featured.map((project) => project.title), "Featured w
     opacity: 0;
   }
 
-  /* Narrow screens: planet cards sit low, away from the planet that is drawn above them. */
-  .journey[data-mode="enhanced"] .chapter[data-kind="planet"] {
-    top: calc(var(--s, 0) * 100lvh + 100lvh - var(--space-6));
-    transform: translateY(-100%);
-    max-height: 52lvh;
-    overflow: auto;
+  /* Narrow screens: planet cards sit low, away from the planet that is drawn above them.
+     Scoped to narrow screens so it cannot out-rank the centred desktop placement below.
+
+     The card is capped in height. Its text (.body) scrolls inside the card, and the buttons
+     (.actions) sit outside that scroller, so they are always visible and never clipped. */
+  @media (max-width: 899px) {
+    .journey[data-mode="enhanced"] .chapter[data-kind="planet"] {
+      top: calc(var(--s, 0) * 100lvh + 100lvh - var(--space-6));
+      transform: translateY(-100%);
+      /* Leaves the rail its own column on the right. */
+      width: min(30rem, calc(100% - 4.5rem));
+      max-height: 52lvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chapter[data-kind="planet"] :global(.glass),
+    .chapter[data-kind="planet"] :global(.surface) {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .chapter[data-kind="planet"] :global(.surface) {
+      padding: var(--space-4);
+    }
+
+    .chapter[data-kind="planet"] .body {
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      --fade: 0rem;
+      -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade)), transparent);
+      mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade)), transparent);
+    }
+
+    .chapter[data-kind="planet"] .summary {
+      margin-top: var(--space-2);
+      font-size: var(--text-sm);
+    }
+
+    .chapter[data-kind="planet"] .stack {
+      margin-top: var(--space-3);
+      gap: var(--space-1);
+    }
+
+    .chapter[data-kind="planet"] .actions {
+      flex: none;
+      margin-top: var(--space-3);
+    }
+
+    /* Where supported, a fade at the foot of the text shows there is more to scroll, and goes
+       away once the end is reached. Without a scrollable overflow it never appears. */
+    @supports (animation-timeline: scroll()) {
+      .chapter[data-kind="planet"] .body {
+        animation: body-fade linear both;
+        animation-timeline: scroll(self);
+      }
+    }
+  }
+
+  @property --fade {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0rem;
+  }
+
+  @keyframes body-fade {
+    from {
+      --fade: 1.75rem;
+    }
+
+    to {
+      --fade: 0rem;
+    }
   }
 
   /* Wide screens: the planet sits on the side opposite its card. The rail takes the right edge. */
@@ -278,6 +351,14 @@ const labels = ["Home", ...featured.map((project) => project.title), "Featured w
     transition:
       transform var(--duration-base) var(--ease-standard),
       opacity var(--duration-base) var(--ease-standard);
+  }
+
+  /* Short viewports: a smaller hit target, so every dot still fits in the rail. */
+  @media (max-height: 800px) {
+    .dot {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
   }
 
   .dot[aria-current="true"]::before {

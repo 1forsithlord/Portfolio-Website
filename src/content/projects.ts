@@ -1,6 +1,3 @@
-/** Marks a value the owner still has to supply. Never invent content. */
-export const UNKNOWN = "UNKNOWN — needs input";
-
 export interface Project {
   /** URL-safe id, used for /projects/[slug]. Must be unique. */
   slug: string;
@@ -22,6 +19,30 @@ export interface Project {
 
 export const projects: readonly Project[] = [
   {
+    slug: "mini-gpt",
+    title: "Mini-GPT",
+    summary:
+      "Built a tiny GPT (Generative Pre-trained Transformer) from absolute scratch using raw PyTorch. Implemented the transformer architecture from the ground up to generate Shakespearean text.",
+    stack: ["Python", "PyTorch", "Machine Learning", "Transformers"],
+    featured: true,
+    repoUrl: "https://github.com/1forsithlord/Mini-GPT",
+    demoUrl: null,
+    videoId: null,
+    metrics: ["Built from scratch", "Raw PyTorch"],
+  },
+  {
+    slug: "saarthi",
+    title: "SAARTHI",
+    summary:
+      "A real-time dead-reckoning engine that ensures navigation when GPS fails. Fuses smartphone IMU data with a Causal Transformer, EKF, and OSM to achieve sub-3 km/h speed error and 5.6° heading error in blind, GNSS-denied environments.",
+    stack: ["PyTorch", "Causal Transformer", "EKF", "Sensor Fusion", "OpenStreetMap"],
+    metrics: ["2.37 km/h Speed Error", "5.6° Heading Error", "SIH 2026 Finalist"],
+    featured: true,
+    repoUrl: "https://github.com/1forsithlord/AI-Intelligent-Dead-Reckoning",
+    demoUrl: null,
+    videoId: null,
+  },
+  {
     slug: "zero-lora",
     title: "Zero-LoRA",
     summary:
@@ -29,28 +50,6 @@ export const projects: readonly Project[] = [
     stack: ["CLIP", "LoRA", "Continual learning", "Python", "PyTorch"],
     featured: true,
     repoUrl: "https://github.com/1forsithlord/zero-lora",
-    demoUrl: null,
-    videoId: null,
-  },
-  {
-    slug: "product-master",
-    title: "Product-Master",
-    summary:
-      "A PHP + MariaDB catalogue app with a single-page dashboard: category filters, pagination, an Add/Edit modal, image upload, and soft-delete.",
-    stack: ["PHP", "MariaDB", "JavaScript"],
-    featured: true,
-    repoUrl: "https://github.com/1forsithlord/Product-Master",
-    demoUrl: null,
-    videoId: null,
-  },
-  {
-    slug: "water-reminder",
-    title: "Water reminder",
-    summary:
-      "A Spider-Man-themed macOS water reminder in Go and Objective-C, forked from an open-source project and customised with a delay slider.",
-    stack: ["Go", "Objective-C", "macOS"],
-    featured: true,
-    repoUrl: "https://github.com/1forsithlord/yash-water-reminder",
     demoUrl: null,
     videoId: null,
   },
@@ -66,6 +65,72 @@ export const projects: readonly Project[] = [
     videoId: null,
   },
   {
+    slug: "water-reminder",
+    title: "Water reminder",
+    summary:
+      "A Spider-Man-themed macOS water reminder in Go and Objective-C, forked from an open-source project and customised with a delay slider.",
+    stack: ["Go", "Objective-C", "macOS"],
+    featured: true,
+    repoUrl: "https://github.com/1forsithlord/yash-water-reminder",
+    demoUrl: null,
+    videoId: null,
+  },
+  {
+    slug: "langchain-multiagent-research",
+    title: "Multi-Agent Research System",
+    summary:
+      "An autonomous research pipeline that searches the web, scrapes and extracts page content, writes a structured report and then critiques it. Runs on a local Ollama model with a Streamlit UI.",
+    stack: ["Python", "LangChain", "Ollama", "Tavily", "Streamlit", "Multi-agent"],
+    featured: true,
+    repoUrl: "https://github.com/1forsithlord/Langchain_Multiagent_Research",
+    demoUrl: null,
+    videoId: null,
+  },
+  {
+    slug: "blog-creation-pipeline",
+    title: "Blog creation pipeline",
+    summary:
+      "A sequential five-agent LangGraph workflow that turns a rough blog idea into a publication-ready markdown package, using a local Ollama model and Tavily search, with a word-count quality gate before editing.",
+    stack: ["Python", "LangGraph", "LangChain", "Ollama", "Tavily", "Multi-agent"],
+    featured: true,
+    repoUrl: "https://github.com/1forsithlord/blog-creation-pipeline",
+    demoUrl: null,
+    videoId: null,
+  },
+  {
+    slug: "ai-agent-security-labs",
+    title: "AI agent security lab",
+    summary:
+      "A ProoV guided project on hardening a practice sales assistant against five attack tests (such as prompt injection) while keeping its everyday features working.",
+    stack: ["Python", "AI agents", "Security", "pytest"],
+    featured: true,
+    repoUrl: "https://github.com/1forsithlord/ai-agent-security-labs",
+    demoUrl: null,
+    videoId: null,
+  },
+  {
+    slug: "km-wachter-modernization",
+    title: "KM-Wächter modernization",
+    summary:
+      "A ProoV guided project on fixing hidden bugs and modernizing a legacy Python fleet-maintenance service, with a data-driven breakdown-risk analysis.",
+    stack: ["Python", "pandas", "pytest", "Legacy modernization"],
+    featured: true,
+    repoUrl: "https://github.com/1forsithlord/km-wachter-modernization",
+    demoUrl: null,
+    videoId: null,
+  },
+  {
+    slug: "product-master",
+    title: "Product-Master",
+    summary:
+      "A PHP + MariaDB catalogue app with a single-page dashboard: category filters, pagination, an Add/Edit modal, image upload, and soft-delete.",
+    stack: ["PHP", "MariaDB", "JavaScript"],
+    featured: true,
+    repoUrl: "https://github.com/1forsithlord/Product-Master",
+    demoUrl: null,
+    videoId: null,
+  },
+  {
     slug: "finsense",
     title: "FinSense",
     summary:
@@ -73,18 +138,6 @@ export const projects: readonly Project[] = [
     stack: ["Multimodal", "Expense intelligence"],
     featured: false,
     repoUrl: null,
-    demoUrl: null,
-    videoId: null,
-  },
-  {
-    slug: "saarthi",
-    title: "SAARTHI",
-    summary:
-      "A real-time dead-reckoning engine that ensures navigation when GPS fails. Fuses smartphone IMU data with a Causal Transformer, EKF, and OSM to achieve sub-3 km/h speed error and 5.6° heading error in blind, GNSS-denied environments.",
-    stack: ["PyTorch", "Causal Transformer", "EKF", "Sensor Fusion", "OpenStreetMap"],
-    metrics: ["2.37 km/h Speed Error", "5.6° Heading Error", "SIH 2026 Finalist"],
-    featured: true,
-    repoUrl: "https://github.com/1forsithlord/AI-Intelligent-Dead-Reckoning",
     demoUrl: null,
     videoId: null,
   },

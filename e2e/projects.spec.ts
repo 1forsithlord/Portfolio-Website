@@ -47,6 +47,25 @@ test.describe("projects page", () => {
     await expect(carousel).toHaveAttribute("data-mode", "browse");
   });
 
+  test("every project has a case study page with its title as the heading", async ({ page }) => {
+    for (const project of projects) {
+      const response = await page.goto(`/projects/${project.slug}/`);
+      expect(response?.status(), project.slug).toBe(200);
+      await expect(page.locator("h1").first(), project.slug).toContainText(project.title);
+    }
+  });
+
+  test("the home journey has one chapter, rail dot and planet tag per featured project", async ({ page }) => {
+    await page.goto("/");
+    const root = page.locator("[data-journey-root]");
+    await expect(root).toHaveAttribute("data-planets", String(featuredCount));
+    await expect(page.locator('[data-kind="planet"]')).toHaveCount(featuredCount);
+    await expect(page.locator("[data-planet-tag]")).toHaveCount(featuredCount);
+    // Hero, one per featured project, and the closing card.
+    await expect(page.locator("[data-rail-item]")).toHaveCount(featuredCount + 2);
+    await expect(page.locator(".list li")).toHaveCount(featuredCount);
+  });
+
   test("the page never scrolls sideways", async ({ page }) => {
     await page.goto("/projects/");
     const overflows = await page.evaluate(

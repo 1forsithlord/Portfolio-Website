@@ -1,6 +1,7 @@
 // Build-time GitHub snapshot. Runs before `astro build` via the npm "prebuild" script.
 // Never fails the build: any error keeps the last good snapshot entry for that repo.
 import { readFile, writeFile } from "node:fs/promises";
+import { parseGitHubCalendar } from "./lib/stats-parse.mjs";
 
 const PROJECTS_FILE = new URL("../src/content/projects.ts", import.meta.url);
 const SNAPSHOT_FILE = new URL("../src/content/github.generated.json", import.meta.url);
@@ -63,12 +64,27 @@ function toProfileRecord(data, fetchedAt) {
   return { publicRepos: data.public_repos, fetchedAt };
 }
 
+/** The public contribution calendar: one [date, count, level] per day for the last year. No token needed. */
+async function getContributions(fetchedAt) {
+  const response = await fetch(`https://github.com/users/${OWNER}/contributions`, {
+    headers: { "User-Agent": "Mozilla/5.0 (compatible; yash-portfolio-build)" },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!response.ok) throw new Error(`contributions page returned HTTP ${response.status}`);
+  const { days, reportedTotal } = parseGitHubCalendar(await response.text());
+  const total = days.reduce((sum, day) => sum + day[1], 0);
+  if (reportedTotal !== null && reportedTotal !== total) {
+    log(`warning: GitHub reports ${reportedTotal} contributions but the days add up to ${total}`);
+  }
+  return { fetchedAt, from: days[0][0], to: days[days.length - 1][0], days };
+}
+
 async function readPrevious() {
   try {
     const parsed = JSON.parse(await readFile(SNAPSHOT_FILE, "utf8"));
-    return { profile: parsed.profile ?? null, repos: parsed.repos ?? {} };
+    return { profile: parsed.profile ?? null, repos: parsed.repos ?? {}, contributions: parsed.contributions ?? null };
   } catch {
-    return { profile: null, repos: {} };
+    return { profile: null, repos: {}, contributions: null };
   }
 }
 
@@ -90,6 +106,15 @@ async function main() {
     log(`profile ${OWNER} kept from last snapshot: ${error.message}`);
   }
 
+  let contributions = previous.contributions;
+  try {
+    contributions = await getContributions(fetchedAt);
+    successes += 1;
+  } catch (error) {
+    failures += 1;
+    log(`contributions kept from last snapshot: ${error.message}`);
+  }
+
   const repos = {};
   for (const key of repoKeys) {
     try {
@@ -108,7 +133,7 @@ async function main() {
     return;
   }
 
-  const snapshot = { fetchedAt, profile, repos };
+  const snapshot = { fetchedAt, profile, contributions, repos };
   await writeFile(SNAPSHOT_FILE, `${JSON.stringify(snapshot, null, 2)}\n`);
   log(`wrote snapshot: ${successes} fetched, ${failures} kept from last snapshot`);
 }

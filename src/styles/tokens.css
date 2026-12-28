@@ -11,16 +11,16 @@
   Components must use these. No raw font-size values outside this file.
 */
 :root {
-  /* color: surfaces and text (Midnight Black) */
-  --color-bg: #03040d; /* Exact Midnight Black from reference */
-  --color-surface: #0a0c16; /* Slightly lighter midnight for cards */
-  --color-surface-raised: #131627;
+  /* color: surfaces and text (true black, neutral greys) */
+  --color-bg: #000000; /* True black */
+  --color-surface: #0a0a0a; /* Slightly lighter neutral for cards */
+  --color-surface-raised: #141414;
   --color-text: #ffffff;
-  --color-text-muted: #94a3b8;
+  --color-text-muted: #a1a1aa;
   --color-line: rgba(255, 255, 255, 0.1);
 
-  /* color: accent (Electric Cobalt) */
-  --color-cobalt: #1559cb; /* Exact Electric Cobalt from reference */
+  /* color: accent (neutral) */
+  --color-cobalt: #a1a1aa; /* Name kept for existing references. It is neutral grey now, not blue. */
   --color-accent: #ffffff;
   --color-accent-soft: rgba(255, 255, 255, 0.08);
   --color-accent-ink: #000000;
@@ -30,10 +30,25 @@
   --color-focus: #ffffff;
 
   /* glows */
-  --glow-cobalt: rgba(21, 89, 203, 0.45); /* Glow matches the new cobalt */
-  --glow-blue: rgba(56, 189, 248, 0.3);
+  --glow-cobalt: rgba(255, 255, 255, 0.12);
+  --glow-blue: rgba(255, 255, 255, 0.12);
   --glow-pink: rgba(255, 156, 207, 0.3);
   --glow-violet: transparent;
+
+  /* heatmap levels 0 to 4: white at rising opacity, so the scale is monochrome */
+  --heat-0: rgba(255, 255, 255, 0.06);
+  --heat-1: rgba(255, 255, 255, 0.25);
+  --heat-2: rgba(255, 255, 255, 0.45);
+  --heat-3: rgba(255, 255, 255, 0.7);
+  --heat-4: rgba(255, 255, 255, 1);
+
+  /* neutral editorial surfaces: the roadmap timeline uses only these, no colour */
+  --line-neutral: rgba(255, 255, 255, 0.14);
+  --badge-fill: rgba(255, 255, 255, 0.06);
+  --badge-border: rgba(255, 255, 255, 0.16);
+  --card-border: rgba(255, 255, 255, 0.12);
+  --card-border-hover: rgba(255, 255, 255, 0.35);
+  --shadow-card: 0 10px 24px -18px rgba(0, 0, 0, 0.9);
 
   /* page background: flat, no gradient */
   --gradient-page: none;
@@ -49,10 +64,10 @@
   --backdrop-soft: blur(var(--blur-soft)) saturate(var(--saturate-soft));
   --backdrop-strong: blur(var(--blur-strong)) saturate(var(--saturate-strong));
 
-  /* starfield: the near layer has a slightly cool, blue tint */
+  /* starfield: white at three opacities */
   --star-far: rgba(255, 255, 255, 0.35);
   --star-mid: rgba(255, 255, 255, 0.6);
-  --star-near: rgba(180, 210, 255, 0.95);
+  --star-near: rgba(255, 255, 255, 0.95);
 
   /* planet: flat vector palette, in the galaxy's blue and pink */
   --planet-base: #1b2456;

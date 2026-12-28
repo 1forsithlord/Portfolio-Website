@@ -1,7 +1,5 @@
 ---
-import GlassPanel from "@/components/ui/GlassPanel.astro";
-import Tag from "@/components/ui/Tag.astro";
-import type { Milestone, MilestoneType } from "@/content/milestones";
+import { CATEGORY_OF, type Milestone, type MilestoneType } from "@/content/milestones";
 
 interface Props {
   milestone: Milestone;
@@ -9,13 +7,22 @@ interface Props {
 
 const { milestone } = Astro.props;
 
-// The badge text carries the meaning on its own, so the type never depends on colour.
+// The badge text carries the meaning on its own, so the type never depends on colour or the icon.
 const LABELS: Record<MilestoneType, string> = {
   work: "Internship",
   research: "Research",
-  built: "Built",
+  built: "Project",
   contributed: "Contributed",
   milestone: "Milestone",
+};
+
+// One small outline icon per type. They are decoration, so they are hidden from screen readers.
+const ICONS: Record<MilestoneType, string> = {
+  work: "M3 8h18v11H3zM9 8V5h6v3M3 13h18",
+  research: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3",
+  built: "M8 7l-5 5 5 5M16 7l5 5-5 5",
+  contributed: "M6 3v12M18 9v12M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
+  milestone: "M5 21V4M5 4h12l-2 4 2 4H5",
 };
 
 const monthFormat = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
@@ -26,59 +33,81 @@ const formatMonth = (yearMonth: string): string => {
 
 const { start, end } = milestone;
 const ongoing = end === undefined;
+// One month long: show it once instead of "Dec 2026 – Dec 2026".
+const singleMonth = end === start;
+
+// "Case study" for a project page, a plain label for anything else.
+const primary = milestone.href
+  ? { label: milestone.href.startsWith("/projects") ? "Case study" : "Read more", href: milestone.href }
+  : null;
+const actions = [
+  ...(primary ? [{ ...primary, external: false }] : []),
+  ...(milestone.links ?? []).map((link) => ({ ...link, external: link.href.startsWith("http") })),
+];
 ---
 
-<li class="entry" data-state={ongoing ? "ongoing" : "past"}>
-  <GlassPanel>
-    <div class="body">
-      <p class="meta">
-        <span class="range">
-          <time datetime={start}>{formatMonth(start)}</time>
-          <span aria-hidden="true">–</span>
-          {end === undefined ? <span>Present</span> : <time datetime={end}>{formatMonth(end)}</time>}
-        </span>
-        <span class="badge" data-kind={milestone.type}>
-          <Tag>{LABELS[milestone.type]}</Tag>
-        </span>
+<li class="entry" data-state={ongoing ? "ongoing" : "past"} data-category={CATEGORY_OF[milestone.type]}>
+  <article class="card">
+    <p class="meta">
+      <span class="range">
+        <time datetime={start}>{formatMonth(start)}</time>
+        {!singleMonth && (
+          <>
+            <span aria-hidden="true">–</span>
+            {end === undefined ? <span>Present</span> : <time datetime={end}>{formatMonth(end)}</time>}
+          </>
+        )}
+      </span>
+      <span class="badge" data-kind={milestone.type}>
+        <svg
+          viewBox="0 0 24 24"
+          width="12"
+          height="12"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d={ICONS[milestone.type]}></path>
+        </svg>
+        {LABELS[milestone.type]}
+      </span>
+    </p>
+
+    <h4 class="title">{milestone.title}</h4>
+
+    {milestone.org && <p class="org">{milestone.org}</p>}
+    <p class="summary">{milestone.summary}</p>
+    {milestone.outcome && <p class="outcome">{milestone.outcome}</p>}
+
+    {actions.length > 0 && (
+      <p class="actions">
+        {actions.map((action) => (
+          <a
+            href={action.href}
+            target={action.external ? "_blank" : undefined}
+            rel={action.external ? "noopener noreferrer" : undefined}
+          >
+            {action.label}
+            <span aria-hidden="true">{action.external ? " ↗" : " →"}</span>
+          </a>
+        ))}
       </p>
-
-      <h4 class="title">{milestone.href ? <a href={milestone.href}>{milestone.title}</a> : milestone.title}</h4>
-
-      {milestone.org && <p class="org">{milestone.org}</p>}
-      <p class="summary">{milestone.summary}</p>
-      {milestone.outcome && <p class="outcome">{milestone.outcome}</p>}
-
-      {milestone.links && milestone.links.length > 0 && (
-        <p class="links">
-          {milestone.links.map((link, i) => {
-            const external = link.href.startsWith("http");
-            return (
-              <>
-                {i > 0 && <span aria-hidden="true">, </span>}
-                <a
-                  href={link.href}
-                  target={external ? "_blank" : undefined}
-                  rel={external ? "noopener noreferrer" : undefined}
-                >
-                  {link.label}
-                </a>
-              </>
-            );
-          })}
-        </p>
-      )}
-    </div>
-  </GlassPanel>
+    )}
+  </article>
 </li>
 
 <style>
-  /* The dot sits on the spine. Its position comes from the variables set on the timeline. */
+  /* The node sits on the spine. Its position comes from the variables set on the timeline. */
   .entry {
     position: relative;
     min-width: 0;
   }
 
-  /* Past entries: a hollow dot. */
+  /* Past entries: a small hollow node. */
   .entry::before {
     content: "";
     position: absolute;
@@ -89,14 +118,17 @@ const ongoing = end === undefined;
     height: 10px;
     border-radius: 50%;
     background: var(--color-bg);
-    border: 2px solid var(--color-text-muted);
+    border: 1px solid var(--color-text-muted);
     box-shadow: 0 0 0 3px var(--color-bg);
+    transition:
+      border-color var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-base) var(--ease-standard);
   }
 
-  /* Ongoing entries: a solid cobalt dot with a pulsing ring. */
+  /* Ongoing entries: a solid white node with a faint orbital ring. */
   .entry[data-state="ongoing"]::before {
-    background: var(--color-cobalt);
-    border-color: var(--color-cobalt);
+    background: var(--color-text);
+    border-color: var(--color-text);
   }
 
   .entry[data-state="ongoing"]::after {
@@ -108,7 +140,7 @@ const ongoing = end === undefined;
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    border: 1px solid var(--color-cobalt);
+    border: 1px solid var(--color-text-muted);
     pointer-events: none;
   }
 
@@ -127,6 +159,15 @@ const ongoing = end === undefined;
       transform: scale(3);
       opacity: 0;
     }
+  }
+
+  /* Hover or keyboard focus: the node gets a crisp white ring. */
+  .entry:hover::before,
+  .entry:focus-within::before {
+    border-color: var(--color-text);
+    box-shadow:
+      0 0 0 3px var(--color-bg),
+      0 0 0 4px var(--color-text);
   }
 
   /* Scroll-in: each entry fades up as it enters the viewport. Browsers without scroll-driven
@@ -152,40 +193,35 @@ const ongoing = end === undefined;
     }
   }
 
-  /* Hover and keyboard focus: the card lifts and its border picks up a cobalt glow. */
-  .entry :global(.glass) {
-    transition: transform var(--duration-base) var(--ease-standard);
-  }
-
-  .entry :global(.surface) {
-    transition:
-      border-color var(--duration-base) var(--ease-standard),
-      box-shadow var(--duration-base) var(--ease-standard);
-  }
-
-  .entry:hover :global(.glass),
-  .entry:focus-within :global(.glass) {
-    transform: translateY(-2px);
-  }
-
-  .entry:hover :global(.surface),
-  .entry:focus-within :global(.surface) {
-    border-color: color-mix(in srgb, var(--color-cobalt) 55%, transparent);
-    box-shadow: 0 10px 28px -16px var(--glow-cobalt);
-  }
-
-  .body {
+  /* Matte card: near-black surface, hairline border. Hover and focus brighten the border and lift it 2px. */
+  .card {
     display: grid;
     gap: var(--space-2);
     min-width: 0;
+    padding: var(--space-4);
     overflow-wrap: anywhere;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    transition:
+      transform var(--duration-base) var(--ease-standard),
+      border-color var(--duration-base) var(--ease-standard);
   }
 
-  /* Mobile: date and badge stack above the title. */
+  .entry:hover .card,
+  .entry:focus-within .card {
+    transform: translateY(-2px);
+    border-color: var(--card-border-hover);
+  }
+
+  /* Top row: monospace date, then the category badge. */
   .meta {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     gap: var(--space-2);
   }
 
@@ -193,34 +229,20 @@ const ongoing = end === undefined;
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     font-variant-numeric: tabular-nums;
-    color: var(--color-text);
+    color: var(--color-text-muted);
   }
 
-  /* Badge tints. Each one is a token mixed into the card surface, so text stays white and readable. */
-  .badge[data-kind="work"] {
-    --tone: var(--color-cobalt);
-  }
-
-  .badge[data-kind="built"] {
-    --tone: var(--planet-spot-b);
-  }
-
-  .badge[data-kind="research"] {
-    --tone: var(--planet-band-b);
-  }
-
-  .badge[data-kind="contributed"] {
-    --tone: var(--planet-ring);
-  }
-
-  .badge[data-kind="milestone"] {
-    --tone: var(--color-text-muted);
-  }
-
-  .meta .badge :global(.tag) {
-    color: var(--color-text);
-    background: color-mix(in srgb, var(--tone) 22%, var(--color-surface));
-    border: 1px solid color-mix(in srgb, var(--tone) 60%, transparent);
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    background: var(--badge-fill);
+    border: 1px solid var(--badge-border);
+    border-radius: var(--radius-pill);
   }
 
   .title {
@@ -239,35 +261,33 @@ const ongoing = end === undefined;
     color: var(--color-text-muted);
   }
 
+  .summary,
   .outcome {
     font-size: var(--text-sm);
     color: var(--color-text-muted);
   }
 
-  .links {
-    font-size: var(--text-sm);
-    color: var(--color-text-muted);
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
   }
 
-  /* Links: visible at rest, a clear hover, and the global focus ring. */
-  a {
+  /* Ghost links: no underline at rest, a hairline on hover, and the global focus ring. */
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
     color: var(--color-text);
-    text-decoration: underline;
-    text-decoration-color: var(--color-line);
-    text-underline-offset: 0.25em;
-    transition: color var(--duration-base) var(--ease-standard);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--duration-base) var(--ease-standard);
   }
 
-  a:hover {
-    color: var(--color-cobalt);
-    text-decoration-color: currentColor;
-  }
-
-  @media (min-width: 640px) {
-    .meta {
-      flex-direction: row;
-      align-items: center;
-      flex-wrap: wrap;
-    }
+  .actions a:hover {
+    border-bottom-color: var(--color-text);
   }
 </style>

@@ -2,8 +2,8 @@ import { clamp, planetPos, seededRandom, smooth01, toView } from "./math";
 import { galaxyFragment, galaxyVertex, planetFragment, planetVertex, starFragment, starVertex } from "./shaders";
 import type { Camera, FrameState, GalaxyRenderer, RendererOptions } from "./types";
 
-/** Matches the page background (--color-bg) as linear 0 to 1 channels. */
-const CLEAR: readonly [number, number, number] = [0.024, 0.02, 0.05];
+/** Matches the page background (--color-bg, true black) as linear 0 to 1 channels. */
+const CLEAR: readonly [number, number, number] = [0, 0, 0];
 
 export function createGalaxyRenderer(container: HTMLElement, options: RendererOptions): GalaxyRenderer | null {
   const canvas = document.createElement("canvas");
